@@ -1,0 +1,36 @@
+version: "3.8"
+
+networks:
+  pi_scout_dev_default:
+    driver: overlay
+    attachable: true
+    ipam:
+      driver: default
+      config:
+        - subnet: 173.28.50.0/24
+
+services:
+  translation-service-api:
+    image: translation-service-api
+    networks:
+      - pi_scout_dev_default
+    volumes:
+      # Mount host directory to container directory
+      - /data/scout/pi-scout-data/scout-drop-dev:/data/scout/pi-scout-data/scout-drop-dev
+    deploy:
+      replicas: 1
+      restart_policy:
+        condition: any
+    environment:
+      - QDRANT_URL=http://192.168.1.13:6333
+      - TRANSLATION_API_URL=http://192.168.1.14:8095/translate/batch
+      - SOURCE_COLLECTION=pi_scout_case_docs
+      - BASE_OUTPUT_DIR=/data/scout/pi-scout-data/scout-drop-dev
+      - MIN_SENTENCE_LENGTH=5
+      - SENTENCES_PER_BATCH=128
+      - CONCURRENT_BATCHES=2
+      - MAX_SENTENCE_LENGTH=500
+      - TRANSLATION_TIMEOUT=120.0
+      - DEFAULT_SOURCE_LANG=kn
+      - API_HOST=0.0.0.0
+      - API_PORT=8037
